@@ -10,8 +10,22 @@ const { spawnSync } = require("child_process");
 const fsExtra = require("fs-extra");
 
 class BelegExporter {
-  async run() {
+  /**
+   * @param {object} options overrides, e.g. to run against a local copy of the pages
+   */
+  constructor(options = {}) {
+    this.options = {
+      confirm: (message) => cli.confirm(message),
+      coopUrl: "https://www.coop.ch/de/my-orders",
+      launchOptions: {},
+      migrosUrl: "https://cumulus.migros.ch/de/konto/kassenbons.html",
+      rootDir: path.join(__dirname, ".."),
+      ...options,
+    };
     this.logger = console;
+  }
+
+  async run() {
     try {
       await this.handleMigros();
       await this.handleCoop();
@@ -20,7 +34,7 @@ class BelegExporter {
 
       let readyToFinish = false;
       while (!readyToFinish) {
-        readyToFinish = await cli.confirm("Ready To Exit? (y/n)");
+        readyToFinish = await this.options.confirm("Ready To Exit? (y/n)");
       }
       await this.driver.close();
       await this.browser.close();
@@ -32,11 +46,11 @@ class BelegExporter {
     await this.initializeBrowser();
     this.logger.log("Login & navigate to the Migros page to download.");
 
-    let targetPage = "https://cumulus.migros.ch/de/konto/kassenbons.html";
+    let targetPage = this.options.migrosUrl;
     await this.driver.goto(targetPage);
     let loggedIn = false;
     while (!loggedIn) {
-      loggedIn = await cli.confirm("Login finished? (y/n)");
+      loggedIn = await this.options.confirm("Login finished? (y/n)");
     }
     await this.driver.goto(targetPage);
     // adjust the date
@@ -54,8 +68,8 @@ class BelegExporter {
     // now, finally, start iterating through the resulting pagination
     let hasMorePages = true;
     let numExports = 0;
-    const download_path_tmp = path.join(__dirname, "..", "tmp-downloads");
-    const download_path = path.join(__dirname, "..", "downloads", "migros");
+    const download_path_tmp = path.join(this.options.rootDir, "tmp-downloads");
+    const download_path = path.join(this.options.rootDir, "downloads", "migros");
 
     if (!fs.existsSync(download_path)) {
       fs.mkdirSync(download_path, { recursive: true });
@@ -65,12 +79,10 @@ class BelegExporter {
     }
     await fsExtra.emptyDirSync(download_path_tmp);
 
+    await this.allowDownloads(download_path_tmp);
+
     while (hasMorePages) {
       // download the CSV for this page
-      await this.driver.client().send("Page.setDownloadBehavior", {
-        behavior: "allow",
-        downloadPath: download_path_tmp,
-      });
       await sandman.sleep(1000);
       // first, check all
       await this.driver.click("input[name='checkbox-all']");
@@ -111,11 +123,11 @@ class BelegExporter {
     await this.initializeBrowser();
     this.logger.log("Login & navigate to the Coop page to download.");
 
-    let targetPage = "https://www.coop.ch/de/my-orders";
+    let targetPage = this.options.coopUrl;
     await this.driver.goto(targetPage);
     let loggedIn = false;
     while (!loggedIn) {
-      loggedIn = await cli.confirm("Login finished? (y/n)");
+      loggedIn = await this.options.confirm("Login finished? (y/n)");
     }
     await this.driver.goto(targetPage);
     await sandman.sleep(2000);
@@ -124,8 +136,8 @@ class BelegExporter {
     let hasMorePages = true;
     let numExports = 0;
     let pageNr = 0;
-    const download_path_tmp = path.join(__dirname, "..", "tmp-downloads");
-    const download_path = path.join(__dirname, "..", "downloads", "coop");
+    const download_path_tmp = path.join(this.options.rootDir, "tmp-downloads");
+    const download_path = path.join(this.options.rootDir, "downloads", "coop");
     if (!fs.existsSync(download_path)) {
       fs.mkdirSync(download_path, { recursive: true });
     }
@@ -134,10 +146,7 @@ class BelegExporter {
     }
     await fsExtra.emptyDirSync(download_path_tmp);
 
-    await this.driver._client.send("Page.setDownloadBehavior", {
-      behavior: "allow",
-      downloadPath: download_path_tmp,
-    });
+    await this.allowDownloads(download_path_tmp);
 
     while (hasMorePages) {
       // download the PDFs for this page
@@ -209,6 +218,21 @@ class BelegExporter {
   }
 
   /**
+   * Let all pages of the browser download files without asking
+   *
+   * @param {string} downloadPath the directory to store the files in
+   * @returns {void} void
+   */
+  async allowDownloads(downloadPath) {
+    // set on the browser, as the session of a page may end when it navigates
+    const client = await this.browser.target().createCDPSession();
+    await client.send("Browser.setDownloadBehavior", {
+      behavior: "allow",
+      downloadPath: downloadPath,
+    });
+  }
+
+  /**
    * Open a new page/tab
    *
    * @returns {void} void
@@ -236,10 +260,15 @@ class BelegExporter {
     this.browser = await puppeteer.launch({
       headless: false,
       userDataDir: "./user_data",
+      ...this.options.launchOptions,
     });
     await this.openNewPage();
   }
 }
 
-let iE = new BelegExporter();
-iE.run();
+if (require.main === module) {
+  let iE = new BelegExporter();
+  iE.run();
+}
+
+module.exports = BelegExporter;

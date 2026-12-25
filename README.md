@@ -4,6 +4,8 @@ A series of simple scripts to export all bills available from Coop and Migros we
 
 ## Setup
 
+Needs Node.js 22.12 or newer, Python 3.12 or newer, and Java (used by tika to read the PDF files).
+
 ```bash
 git clone git@github.com:GenieTim/migros-coop-recipe-export.git
 cd ./migros-coop-recipe-export
