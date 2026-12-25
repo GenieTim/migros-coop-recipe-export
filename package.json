@@ -21,7 +21,7 @@
   },
   "devDependencies": {
     "eslint": "^8.50.0",
-    "eslint-config-oclif": "^5.0.0",
+    "eslint-config-oclif": "^7.1.11",
     "globby": "^13.2.2"
   }
 }
