@@ -15,7 +15,6 @@ class Sandman {
    * @returns {Promise} to sleep. Just like we did. In the end still read a book under the bed sheets.
    */
   sleep(millis) {
-    // eslint-disable-next-line no-promise-executor-return
     return new Promise(resolve => setTimeout(resolve, millis))
   }
 }

@@ -4,6 +4,7 @@
   "description": "Export all Belege as CSV from Migros and Coop",
   "main": "run.js",
   "scripts": {
+    "lint": "eslint .",
     "test": "node --test"
   },
   "repository": {
@@ -20,8 +21,10 @@
     "puppeteer": "^26.3.0"
   },
   "devDependencies": {
-    "eslint": "^8.50.0",
-    "eslint-config-oclif": "^5.0.0",
-    "globby": "^13.2.2"
+    "@eslint/js": "^10.0.0",
+    "eslint": "^10.17.0",
+    "eslint-config-oclif": "^7.1.11",
+    "globals": "^17.0.0",
+    "globby": "^17.0.0"
   }
 }
