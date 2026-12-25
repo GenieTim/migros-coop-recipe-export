@@ -79,9 +79,10 @@ class BelegExporter {
     }
     await fsExtra.emptyDirSync(download_path_tmp);
 
+    await this.allowDownloads(download_path_tmp);
+
     while (hasMorePages) {
       // download the CSV for this page
-      await this.allowDownloads(download_path_tmp);
       await sandman.sleep(1000);
       // first, check all
       await this.driver.click("input[name='checkbox-all']");
@@ -217,14 +218,15 @@ class BelegExporter {
   }
 
   /**
-   * Let the current page download files without asking
+   * Let all pages of the browser download files without asking
    *
    * @param {string} downloadPath the directory to store the files in
    * @returns {void} void
    */
   async allowDownloads(downloadPath) {
-    const client = await this.driver.createCDPSession();
-    await client.send("Page.setDownloadBehavior", {
+    // set on the browser, as the session of a page may end when it navigates
+    const client = await this.browser.target().createCDPSession();
+    await client.send("Browser.setDownloadBehavior", {
       behavior: "allow",
       downloadPath: downloadPath,
     });
