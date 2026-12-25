@@ -28,6 +28,7 @@ owner_data = None
 
 
 def get_owner_of_article(article_name):
+    global owner_data
     cache_file = os.path.join(base_path, "owner_data.pickle")
     if (owner_data is None):
         if (os.path.exists(cache_file)):

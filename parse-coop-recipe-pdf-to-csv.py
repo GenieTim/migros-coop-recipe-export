@@ -6,7 +6,7 @@ import pandas as pd
 from tika import parser
 
 file = sys.argv[1] if len(
-    sys.argv) > 2 else "/Users/timbernhard/Downloads/receipt_9900170316008102200035951979.pdf"
+    sys.argv) > 1 else "/Users/timbernhard/Downloads/receipt_9900170316008102200035951979.pdf"
 assert(file is not None)
 # file = r"/Users/timbernhard/Downloads/receipt_9900170316008102200035951979.pdf"
 

@@ -4,3 +4,5 @@ tmp-downloads
 user_data
 belege.xlsx
 *.pickle
+__pycache__
+.pytest_cache
