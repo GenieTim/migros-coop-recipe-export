@@ -26,5 +26,6 @@ jobs:
       # runs the install scripts, as puppeteer downloads its browser in one
       - run: yarn install --frozen-lockfile
       - run: python -m pip install -r requirements.txt openpyxl pytest
+      - run: yarn lint
       - run: python -m pytest test
       - run: yarn test

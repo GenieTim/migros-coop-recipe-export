@@ -1,8 +1,6 @@
 const fs = require("fs");
 const puppeteer = require("puppeteer");
 const { cli } = require("cli-ux");
-const crypto = require("crypto");
-const cheerio = require("cheerio");
 const path = require("path");
 const { assert } = require("console");
 const sandman = require("../utils/sandman");
