@@ -2,4 +2,4 @@ pandas>=3.1.2
 numpy>=2.5.5
 xlsxwriter>=3.3.7
 pick>=2.6.0
-tika>=2.0.0
+tika>=3.4.0
